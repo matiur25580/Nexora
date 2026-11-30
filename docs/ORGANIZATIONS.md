@@ -9,7 +9,7 @@
 ## Membership lifecycle
 - Organization owners and admins can add already-registered users by email.
 - Supported roles: owner, admin, csm_manager, csm, analyst and viewer.
-- Only an owner can grant admin. No endpoint can grant or transfer owner.
+- Only an owner can grant admin. Admins can manage CSM manager, CSM, analyst and viewer memberships; CSM managers can manage CSM, analyst and viewer memberships. Managers cannot change or remove peers or higher-privilege members. No endpoint can grant or transfer owner.
 - Owner membership cannot be removed or demoted in this milestone.
 - Member removal is a soft status change. A removed member can be reactivated by an authorized owner/admin.
 - Invitation email delivery, SSO, MFA, SCIM and ownership transfer are not included.
