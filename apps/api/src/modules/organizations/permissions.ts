@@ -8,11 +8,21 @@ export const ROLE_PERMISSIONS = {
 } as const;
 export type OrganizationRole = keyof typeof ROLE_PERMISSIONS;
 export type OrganizationPermission = typeof ROLE_PERMISSIONS[OrganizationRole][number];
+
+const ROLES_MANAGED_BY: Record<string, readonly string[]> = {
+  owner: ['admin', 'csm_manager', 'csm', 'analyst', 'viewer'],
+  admin: ['csm_manager', 'csm', 'analyst', 'viewer'],
+  csm_manager: ['csm', 'analyst', 'viewer']
+};
+
 export function hasPermission(role: string, permission: string): boolean {
   return role in ROLE_PERMISSIONS && (ROLE_PERMISSIONS as Record<string, readonly string[]>)[role]?.includes(permission) === true;
 }
+
 export function canAssignRole(actorRole: string, targetRole: string): boolean {
-  if (targetRole === 'owner') return false;
-  if (targetRole === 'admin') return actorRole === 'owner';
-  return actorRole === 'owner' || actorRole === 'admin';
+  return ROLES_MANAGED_BY[actorRole]?.includes(targetRole) === true;
+}
+
+export function canManageRole(actorRole: string, existingRole: string): boolean {
+  return ROLES_MANAGED_BY[actorRole]?.includes(existingRole) === true;
 }
