@@ -7,7 +7,7 @@ import { Membership } from './membership.model.js';
 import { AuditEvent } from './audit-event.model.js';
 import { createOrganizationSchema, updateOrganizationSchema, addMemberSchema, updateMemberRoleSchema } from './organization.schemas.js';
 import { requireOrganization, requirePermission } from './organization.middleware.js';
-import { canAssignRole } from './permissions.js';
+import { canAssignRole, canManageRole } from './permissions.js';
 
 export const organizationRouter = Router();
 organizationRouter.use(requireAuth);
@@ -87,6 +87,9 @@ organizationRouter.post('/:organizationId/members', requireOrganization, require
     if (existing && existing.status !== 'removed') {
       res.status(409).json({ error: { code: 'MEMBERSHIP_EXISTS', message: 'This user already has an active or suspended membership in the organization.' } }); return;
     }
+    if (existing && !canManageRole(actorRole, existing.role)) {
+      res.status(403).json({ error: { code: 'MEMBERSHIP_MANAGEMENT_DENIED', message: 'Your role cannot reactivate this membership.' } }); return;
+    }
     const membership = existing
       ? Object.assign(existing, { role: parsed.data.role, status: 'active' as const })
       : await Membership.create({ organizationId, userId: user._id, role: parsed.data.role, status: 'active', createdBy: actor(req) });
@@ -107,7 +110,7 @@ organizationRouter.patch('/:organizationId/members/:membershipId', requireOrgani
   try {
     const membership = await Membership.findOne({ _id: membershipId, organizationId: req.organizationContext!.id, status: 'active' });
     if (!membership) { res.status(404).json({ error: { code: 'MEMBERSHIP_NOT_FOUND', message: 'The active membership was not found.' } }); return; }
-    if (membership.role === 'owner') { res.status(409).json({ error: { code: 'OWNER_ROLE_PROTECTED', message: 'Owner membership cannot be changed in this milestone.' } }); return; }
+    if (!canManageRole(req.organizationContext!.role, membership.role)) { res.status(403).json({ error: { code: 'MEMBERSHIP_MANAGEMENT_DENIED', message: 'Your role cannot change this member’s access.' } }); return; }
     const previousRole = membership.role;
     membership.role = parsed.data.role;
     await membership.save();
@@ -122,7 +125,7 @@ organizationRouter.delete('/:organizationId/members/:membershipId', requireOrgan
   try {
     const membership = await Membership.findOne({ _id: req.params.membershipId, organizationId: req.organizationContext!.id, status: 'active' });
     if (!membership) { res.status(404).json({ error: { code: 'MEMBERSHIP_NOT_FOUND', message: 'The active membership was not found.' } }); return; }
-    if (membership.role === 'owner') { res.status(409).json({ error: { code: 'OWNER_ROLE_PROTECTED', message: 'The owner cannot be removed until an explicit ownership transfer workflow exists.' } }); return; }
+    if (!canManageRole(req.organizationContext!.role, membership.role)) { res.status(403).json({ error: { code: 'MEMBERSHIP_MANAGEMENT_DENIED', message: 'Your role cannot remove this member.' } }); return; }
     membership.status = 'removed';
     await membership.save();
     await audit(new Types.ObjectId(req.organizationContext!.id), actor(req), 'membership.removed', 'membership', String(membership._id), { removedUserId: String(membership.userId) });
