@@ -4,7 +4,7 @@
 
 Nexora is a TypeScript SaaS foundation for bringing customer lifecycle management, customer health, product adoption, retention workflows, and revenue operations into one connected workspace. The product direction is designed around explainability, tenant isolation, auditability, and measurable customer outcomes.
 
-> **Implementation status (main):** Milestones 1 and 2 are merged. The current main branch contains the enterprise monorepo foundation and authentication/session lifecycle. Organization workspaces and tenant access are proposed in [PR #3](https://github.com/matiur25580/Nexora/pull/3) and are not part of main yet. Customer 360, health scoring, product analytics, renewals, automation, and AI-assisted workflows remain roadmap items.
+> **Implementation status (main):** Milestones 1–3 are merged. The current main branch includes the enterprise monorepo foundation, authentication and rotating sessions, organization workspaces, membership management, tenant authorization, organization-scoped RBAC, audit events, and the responsive organization access workspace. PR #3 was merged into `main` on November 30, 2026. Customer 360, health scoring, product analytics, renewals, automation, and AI-assisted workflows remain roadmap items unless separately implemented in a later milestone.
 
 ## At a glance
 
@@ -128,9 +128,9 @@ Proposed governance view for role assignments, policy changes, reviews, and audi
 - Rate limits on authentication and session endpoints
 - Protected current-user endpoint
 
-### Proposed next milestone — organization workspaces
+### Delivered milestone — organization workspaces
 
-[PR #3](https://github.com/matiur25580/Nexora/pull/3) proposes organization and membership models, organization-scoped roles and permissions, membership verification, organization audit events, and workspace/member UI. It is currently an open draft PR, so those capabilities are intentionally excluded from the implemented-on-main list above.
+[PR #3](https://github.com/matiur25580/Nexora/pull/3) delivered organization and membership models, organization-scoped roles and permissions, membership verification, organization audit events, and workspace/member UI. It is merged into `main`; the implementation is included in the current default branch.
 
 ## Roadmap
 
