@@ -97,7 +97,7 @@ organizationRouter.post('/:organizationId/members', organizationReadLimiter, org
   const actorRole = req.organizationContext!.role;
   if (!canAssignRole(actorRole, parsed.data.role)) { res.status(403).json({ error: { code: 'ROLE_GRANT_DENIED', message: 'Only an owner can grant admin access.' } }); return; }
   try {
-    const user = await User.findOne({ email: parsed.data.email, status: 'active' }).select('_id email displayName').lean();
+    const user = await User.findOne({ email: { $eq: String(parsed.data.email) }, status: 'active' }).select('_id email displayName').lean();
     if (!user) { res.status(404).json({ error: { code: 'USER_NOT_FOUND', message: 'The user must register before being added to this organization.' } }); return; }
     const organizationId = new Types.ObjectId(req.organizationContext!.id);
     const existing = await Membership.findOne({ organizationId, userId: user._id });
