@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { Types } from 'mongoose';
 import { requireAuth } from '../auth/auth.middleware.js';
 import { User } from '../auth/user.model.js';
@@ -11,6 +12,22 @@ import { canAssignRole, canManageRole } from './permissions.js';
 
 export const organizationRouter = Router();
 organizationRouter.use(requireAuth);
+
+// Organization reads are bounded to protect membership and tenant lookups from request floods.
+const organizationReadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+});
+
+// Mutating organization and membership operations use a tighter per-IP budget.
+const organizationMutationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false
+});
 const actor = (req: import('express').Request) => new Types.ObjectId(req.authUser!.id);
 const slugBase = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
 const audit = (organizationId: Types.ObjectId, actorUserId: Types.ObjectId, action: string, targetType: string, targetId: string | null, metadata: Record<string, unknown> = {}) =>
@@ -21,7 +38,7 @@ const memberView = (membership: any) => ({
   role: membership.role, status: membership.status, joinedAt: membership.createdAt
 });
 
-organizationRouter.get('/', async (req, res, next) => {
+organizationRouter.get('/', organizationReadLimiter, async (req, res, next) => {
   try {
     const memberships = await Membership.find({ userId: req.authUser!.id, status: 'active' }).populate('organizationId', 'name slug status').lean();
     const data = memberships.flatMap(item => { const organization = item.organizationId as unknown as { _id: Types.ObjectId; name: string; slug: string; status: string } | null; return organization?.status === 'active' ? [{ id: String(organization._id), name: organization.name, slug: organization.slug, role: item.role }] : []; });
@@ -29,7 +46,7 @@ organizationRouter.get('/', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-organizationRouter.post('/', async (req, res, next) => {
+organizationRouter.post('/', organizationReadLimiter, organizationMutationLimiter, async (req, res, next) => {
   const parsed = createOrganizationSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Organization name must contain 2–140 characters.', details: parsed.error.flatten().fieldErrors } }); return; }
   let organizationId: Types.ObjectId | undefined;
@@ -49,14 +66,14 @@ organizationRouter.post('/', async (req, res, next) => {
   }
 });
 
-organizationRouter.get('/:organizationId', requireOrganization, async (req, res, next) => {
+organizationRouter.get('/:organizationId', organizationReadLimiter, requireOrganization, async (req, res, next) => {
   try {
     const organization = await Organization.findById(req.organizationContext!.id).select('_id name slug status createdAt').lean();
     res.status(200).json({ data: { ...organization, role: req.organizationContext!.role } });
   } catch (error) { next(error); }
 });
 
-organizationRouter.patch('/:organizationId', requireOrganization, requirePermission('organization:write'), async (req, res, next) => {
+organizationRouter.patch('/:organizationId', organizationReadLimiter, organizationMutationLimiter, requireOrganization, requirePermission('organization:write'), async (req, res, next) => {
   const parsed = updateOrganizationSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Organization name must contain 2–140 characters.' } }); return; }
   try {
@@ -66,7 +83,7 @@ organizationRouter.patch('/:organizationId', requireOrganization, requirePermiss
   } catch (error) { next(error); }
 });
 
-organizationRouter.get('/:organizationId/members', requireOrganization, requirePermission('members:read'), async (req, res, next) => {
+organizationRouter.get('/:organizationId/members', organizationReadLimiter, requireOrganization, requirePermission('members:read'), async (req, res, next) => {
   try {
     const memberships = await Membership.find({ organizationId: req.organizationContext!.id, status: 'active' })
       .populate('userId', 'email displayName').sort({ createdAt: 1 }).lean();
@@ -74,7 +91,7 @@ organizationRouter.get('/:organizationId/members', requireOrganization, requireP
   } catch (error) { next(error); }
 });
 
-organizationRouter.post('/:organizationId/members', requireOrganization, requirePermission('members:write'), async (req, res, next) => {
+organizationRouter.post('/:organizationId/members', organizationReadLimiter, organizationMutationLimiter, requireOrganization, requirePermission('members:write'), async (req, res, next) => {
   const parsed = addMemberSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'A valid existing user email and assignable role are required.' } }); return; }
   const actorRole = req.organizationContext!.role;
@@ -102,7 +119,7 @@ organizationRouter.post('/:organizationId/members', requireOrganization, require
   }
 });
 
-organizationRouter.patch('/:organizationId/members/:membershipId', requireOrganization, requirePermission('members:write'), async (req, res, next) => {
+organizationRouter.patch('/:organizationId/members/:membershipId', organizationReadLimiter, organizationMutationLimiter, requireOrganization, requirePermission('members:write'), async (req, res, next) => {
   const parsed = updateMemberRoleSchema.safeParse(req.body);
   const membershipId = String(req.params.membershipId ?? '');
   if (!parsed.success || !Types.ObjectId.isValid(membershipId)) { res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'A valid membership and role are required.' } }); return; }
@@ -119,7 +136,7 @@ organizationRouter.patch('/:organizationId/members/:membershipId', requireOrgani
   } catch (error) { next(error); }
 });
 
-organizationRouter.delete('/:organizationId/members/:membershipId', requireOrganization, requirePermission('members:write'), async (req, res, next) => {
+organizationRouter.delete('/:organizationId/members/:membershipId', organizationReadLimiter, organizationMutationLimiter, requireOrganization, requirePermission('members:write'), async (req, res, next) => {
   const membershipId = String(req.params.membershipId ?? '');
   if (!Types.ObjectId.isValid(membershipId)) { res.status(400).json({ error: { code: 'INVALID_MEMBERSHIP_ID', message: 'A valid membership identifier is required.' } }); return; }
   try {
