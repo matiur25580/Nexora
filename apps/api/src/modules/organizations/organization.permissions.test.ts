@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAssignRole, hasPermission } from './permissions.js';
+import { canAssignRole, canManageRole, hasPermission } from './permissions.js';
 import { addMemberSchema, createOrganizationSchema, updateMemberRoleSchema } from './organization.schemas.js';
 
 describe('Nexora organization permission matrix', () => {
@@ -14,10 +14,24 @@ describe('Nexora organization permission matrix', () => {
     expect(hasPermission('analyst', 'customers:write')).toBe(false);
     expect(hasPermission('viewer', 'customers:read')).toBe(false);
   });
-  it('prevents admin members from granting admin or owner access', () => {
+  it('allows each manager to grant only roles within their authority', () => {
     expect(canAssignRole('owner', 'admin')).toBe(true);
+    expect(canAssignRole('owner', 'csm_manager')).toBe(true);
     expect(canAssignRole('admin', 'admin')).toBe(false);
+    expect(canAssignRole('admin', 'csm')).toBe(true);
+    expect(canAssignRole('csm_manager', 'csm')).toBe(true);
+    expect(canAssignRole('csm_manager', 'analyst')).toBe(true);
+    expect(canAssignRole('csm_manager', 'viewer')).toBe(true);
+    expect(canAssignRole('csm_manager', 'csm_manager')).toBe(false);
     expect(canAssignRole('owner', 'owner')).toBe(false);
+  });
+  it('prevents managers from changing or removing peers and higher-privilege members', () => {
+    expect(canManageRole('owner', 'admin')).toBe(true);
+    expect(canManageRole('admin', 'admin')).toBe(false);
+    expect(canManageRole('admin', 'csm_manager')).toBe(true);
+    expect(canManageRole('csm_manager', 'csm')).toBe(true);
+    expect(canManageRole('csm_manager', 'admin')).toBe(false);
+    expect(canManageRole('csm_manager', 'owner')).toBe(false);
   });
 });
 
