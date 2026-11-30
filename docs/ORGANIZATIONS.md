@@ -35,6 +35,10 @@ Customer permissions are defined centrally for upcoming customer modules; this m
 - Cross-tenant requests return a non-disclosing 404 response.
 - The UI sends the organization ID as a route selector only; it never supplies a trusted role.
 
+## Request protection
+- Organization routes require authentication and are protected by an IP-based rate limit: 120 requests per 15 minutes for reads and 30 requests per 15 minutes for mutations.
+- The limiters use the package's default in-memory store. Multi-instance deployments must configure a shared store (for example Redis) and appropriate trusted-proxy settings before production use.
+
 ## Audit
 Organization creation, profile updates, membership creation/reactivation, role changes and removals write actor-attributed organization audit events. No audit mutation endpoint is exposed.
 
