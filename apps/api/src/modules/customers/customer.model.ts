@@ -26,7 +26,7 @@ const customerSchema = new Schema({
 
 customerSchema.index({ organizationId: 1, createdAt: -1, _id: -1 });
 customerSchema.index({ organizationId: 1, lifecycleStage: 1, updatedAt: -1 });
-customerSchema.index({ organizationId: 1, normalizedName: 1 });
+customerSchema.index({ organizationId: 1, name: 'text', domain: 'text' });
 customerSchema.index({ organizationId: 1, ownerUserId: 1, lifecycleStage: 1 });
 customerSchema.index({ organizationId: 1, domain: 1 }, { partialFilterExpression: { domain: { $type: 'string' } } });
 
