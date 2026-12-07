@@ -32,10 +32,7 @@ customerRouter.get('/:organizationId/customers', readLimiter, requireOrganizatio
     if (stage) filter.lifecycleStage = stage;
     if (segment) filter.segment = segment;
     if (ownerUserId) filter.ownerUserId = new Types.ObjectId(ownerUserId);
-    if (q) {
-      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      filter.$or = [{ name: { $regex: escaped, $options: 'i' } }, { domain: { $regex: escaped, $options: 'i' } }];
-    }
+    if (q) filter.$text = { $search: q };
     const [items, total] = await Promise.all([
       Customer.find(filter).populate('ownerUserId', 'displayName email').sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       Customer.countDocuments(filter)
