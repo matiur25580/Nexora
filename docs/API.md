@@ -18,7 +18,7 @@ All customer routes are under `/organizations/:organizationId/customers`.
 
 ### Customer list query parameters
 
-- `q`: case-insensitive account-name or domain search (maximum 120 characters; regex metacharacters are escaped).
+- `q`: MongoDB text search over account name and domain (maximum 120 characters).
 - `stage`: `prospect`, `onboarding`, `customer`, or `former`.
 - `segment`: `smb`, `mid_market`, `enterprise`, or `strategic`.
 - `ownerUserId`: active organization member identifier.
