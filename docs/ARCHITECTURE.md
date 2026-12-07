@@ -62,7 +62,7 @@ Nexora starts as a modular monolith to keep local development and deployment app
 ## Customer 360 and account lifecycle (Milestone 4)
 
 - Customer records are owned by one organization and include profile name/domain, industry, segment, lifecycle stage, owner membership, bounded contact details, and created/updated actor references.
-- Customer collection indexes support tenant-first listing, lifecycle filtering, owner filtering, normalized-name lookup and domain lookup. Search is bounded and regex metacharacters are escaped.
+- Customer collection indexes support tenant-first listing, lifecycle filtering, owner filtering, normalized-name lookup and domain lookup. Search is bounded and uses a tenant-prefixed MongoDB text index rather than interpolating user input into a regular expression.
 - Every customer endpoint composes authentication, verified organization membership, and the existing `customers:read` or `customers:write` permission.
 - Account owners must be active members of the same organization. Organization IDs are derived from verified request context, never from request bodies.
 - Lifecycle changes are restricted to a documented transition graph and conditionally update the previously observed stage to detect concurrent writes.
