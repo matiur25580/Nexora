@@ -22,7 +22,7 @@ const customerSchema = new Schema({
   contacts: { type: [contactSchema], default: [] },
   createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
   updatedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
-}, { timestamps: true, versionKey: true, strict: 'throw' });
+}, { timestamps: true, strict: 'throw' });
 
 customerSchema.index({ organizationId: 1, createdAt: -1, _id: -1 });
 customerSchema.index({ organizationId: 1, lifecycleStage: 1, updatedAt: -1 });
