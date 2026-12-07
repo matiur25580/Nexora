@@ -57,3 +57,15 @@ Nexora starts as a modular monolith to keep local development and deployment app
 - Member addition currently supports already-registered Nexora users; invitation delivery is not implemented.
 - Membership removal is soft (status=removed), and a removed member can be reactivated after a new authorization check.
 - Organization/member changes create organization-scoped audit events.
+
+
+## Customer 360 and account lifecycle (Milestone 4)
+
+- Customer records are owned by one organization and include profile name/domain, industry, segment, lifecycle stage, owner membership, bounded contact details, and created/updated actor references.
+- Customer collection indexes support tenant-first listing, lifecycle filtering, owner filtering, normalized-name lookup and domain lookup. Search is bounded and uses a tenant-prefixed MongoDB text index rather than interpolating user input into a regular expression.
+- Every customer endpoint composes authentication, verified organization membership, and the existing `customers:read` or `customers:write` permission.
+- Account owners must be active members of the same organization. Organization IDs are derived from verified request context, never from request bodies.
+- Lifecycle changes are restricted to a documented transition graph and conditionally update the previously observed stage to detect concurrent writes.
+- Customer relationship events are stored separately with organization, customer and actor references. The application exposes append operations and no edit/delete endpoint.
+- Customer changes append organization audit events. Timeline and customer list reads are paginated and rate-limited.
+- Customer 360 currently covers manually maintained account/contact data and user-entered timeline events; external CRM, billing, support, product telemetry, scoring and AI capabilities remain future work.

@@ -1,4 +1,5 @@
 import OrganizationWorkspace from './modules/OrganizationWorkspace';
+import CustomersWorkspace from './modules/CustomersWorkspace';
 import {
   Activity, ArrowUpRight, Bell, Building2, ChartNoAxesCombined, CircleHelp,
   Command, CreditCard, LayoutDashboard, LifeBuoy, LogOut, Search, Settings2, ShieldCheck,
@@ -33,6 +34,7 @@ export default function App({ user, accessToken, onAccessTokenChange, onLogout }
       <section className="content">
         <div className="welcome"><div><p className="eyebrow">CUSTOMER INTELLIGENCE</p><h1>Good morning, welcome to Nexora.</h1><p className="muted">Your customer relationships, connected to the outcomes that matter.</p></div><span className="preview-tag"><Activity size={15}/> Foundation preview</span></div>
         <div className="banner"><span className="banner-icon"><ShieldCheck size={21}/></span><div><b>Your workspace foundation is taking shape</b><p>Manage organization workspaces, member access and role-based permissions.</p></div><span className="status"><i/> Initial setup</span></div>
+        <CustomersWorkspace accessToken={accessToken} onAccessTokenChange={onAccessTokenChange} />
         <OrganizationWorkspace userId={user.id} accessToken={accessToken} onAccessTokenChange={onAccessTokenChange} />
         <div className="section-head"><div><h2>Business snapshot</h2><p>Key customer and revenue indicators will appear here.</p></div><span className="coming">Coming soon</span></div>
         <div className="metrics">{metrics.map(({label, icon: Icon, note}) => <article className="metric" key={label}><div className="metric-head"><span>{label}</span><i><Icon size={17}/></i></div><strong>—</strong><small><ArrowUpRight size={13}/>{note}</small></article>)}</div>
