@@ -88,7 +88,6 @@ customerRouter.patch('/:organizationId/customers/:customerId', mutationLimiter, 
     const update: Record<string, unknown> = { ...parsed.data, updatedBy: actor(req) };
     if (parsed.data.name) update.normalizedName = parsed.data.name.toLowerCase();
     if (parsed.data.ownerUserId) update.ownerUserId = new Types.ObjectId(parsed.data.ownerUserId);
-    delete update.ownerUserId && parsed.data.ownerUserId ? update.ownerUserId : undefined;
     const customer = await Customer.findOneAndUpdate(
       { _id: customerId, organizationId },
       { $set: update },
