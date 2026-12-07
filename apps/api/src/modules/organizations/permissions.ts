@@ -1,6 +1,6 @@
 export const ROLE_PERMISSIONS = {
-  owner: ['organization:read', 'organization:write', 'members:read', 'members:write'],
-  admin: ['organization:read', 'organization:write', 'members:read', 'members:write'],
+  owner: ['organization:read', 'organization:write', 'members:read', 'members:write', 'customers:read', 'customers:write', 'dashboards:read'],
+  admin: ['organization:read', 'organization:write', 'members:read', 'members:write', 'customers:read', 'customers:write', 'dashboards:read'],
   csm_manager: ['organization:read', 'members:read', 'members:write', 'customers:read', 'customers:write', 'dashboards:read'],
   csm: ['organization:read', 'members:read', 'customers:read', 'customers:write', 'dashboards:read'],
   analyst: ['organization:read', 'members:read', 'customers:read', 'dashboards:read'],
