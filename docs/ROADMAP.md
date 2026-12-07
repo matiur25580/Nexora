@@ -4,8 +4,8 @@
 |---|---|---|
 | M1 | Monorepo foundation, API shell, web shell, environment, Docker, CI, tests, docs | Complete — integrated on main |
 | M2 | Enterprise authentication, password hashing, access tokens, refresh rotation and session lifecycle | Complete — integrated on main |
-| M3 | Organization workspaces, memberships, role permissions, tenant isolation and audit events | In progress — feat/milestone-3-organization-workspaces |
-| M4 | Customer 360 and account lifecycle | Planned |
+| M3 | Organization workspaces, memberships, role permissions, tenant isolation and audit events | Complete — integrated on main |
+| M4 | Customer 360, tenant-scoped account profiles, lifecycle and relationship timeline | In progress — feat/milestone-4-customer-360-account-lifecycle |
 | M5 | Explainable customer health scoring | Planned |
 | M6 | Customer onboarding and journey management | Planned |
 | M7 | Product usage event ingestion and adoption analytics | Planned |
